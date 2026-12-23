@@ -38,6 +38,7 @@
     header {
       text-align: center;
       margin-bottom: 18px;
+      position: relative;
     }
 
     .badge-row {
@@ -76,6 +77,8 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #fff;
+      cursor: pointer;
+      user-select: none;
     }
 
     h1 span { color: var(--gold); }
@@ -145,10 +148,14 @@
     }
     .btn-secondary:hover { background: #196444; }
 
-    .btn-gold {
-      background: var(--gold);
-      color: #161b20;
+    .btn-danger {
+      background: #8f1d1f;
+      color: #fff;
+      font-size: 0.8rem;
+      padding: 7px 11px;
+      border-radius: 9px;
     }
+    .btn-danger:hover { background: var(--red); }
 
     .btn-ghost {
       background: var(--card-2);
@@ -202,21 +209,24 @@
     }
 
     .rules-box {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
       background: var(--card-2);
       border-radius: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       border-left: 3px solid var(--gold);
       margin-top: 12px;
     }
+
+    .rules-box strong { color: var(--text); }
 
     .rules-box ul {
       padding-left: 18px;
       margin-top: 6px;
     }
 
-    .rules-box li { margin-bottom: 4px; }
+    .rules-box li { margin-bottom: 6px; }
+    .rules-box li:last-child { margin-bottom: 0; }
 
     .list-item {
       display: flex;
@@ -339,7 +349,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 10, 14, 0.8);
+      background: rgba(6, 10, 14, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -363,6 +373,25 @@
     .modal h3 {
       font-size: 1.15rem;
       margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-section {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .admin-section h4 {
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     label {
@@ -375,6 +404,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     select,
     input[type="file"] {
       width: 100%;
@@ -458,10 +488,11 @@
     <header>
       <div class="badge-row">
         <span id="connBadge" class="status-badge local">Conectando...</span>
+        <button id="btnOpenRules" class="btn-ghost">📜 Reglas</button>
         <button id="btnRoom" class="btn-ghost">Sala: <span id="roomLabel">NAVIDAD2026</span></button>
-        <button id="btnToggleClose" class="btn-ghost">Simular Cierre</button>
+        <button id="btnOpenAdmin" class="btn-ghost" title="Panel Admin">⚙️</button>
       </div>
-      <h1>🎅 Búsqueda de <span>Papá Noel</span></h1>
+      <h1 id="appTitle">🎅 Búsqueda de <span>Papá Noel</span></h1>
       <p class="subtitle">Todos son iguales · No se tocan · Bóveda secreta hasta el cierre</p>
     </header>
 
@@ -509,6 +540,38 @@
     </section>
   </div>
 
+  <!-- MODAL REGLAS -->
+  <div id="modalRules" class="modal-backdrop">
+    <div class="modal">
+      <h3>
+        <span>📜 Reglas del Juego</span>
+        <button class="btn-ghost" data-close="modalRules">Cerrar</button>
+      </h3>
+      <div class="rules-box" style="margin-top:0;">
+        <strong>Cómo se juega:</strong>
+        <ul>
+          <li><strong>Todos los Papás Noeles son iguales:</strong> cada uno esconde el suyo en secreto y se anota en <em>Registrar mi Papá Noel escondido</em> (sin subir fotos ni dar pistas).</li>
+          <li><strong>Prohibido tocarlos:</strong> si encontrás uno, no lo muevas ni lo des vuelta.</li>
+          <li><strong>Foto en el momento:</strong> tocá <em>¡Encontré un Papá Noel!</em>, sacale una foto donde esté y elegí de quién creés que es.</li>
+          <li><strong>Bóveda Secreta:</strong> la foto y tu apuesta quedan ocultas para todos hasta el cierre del <strong>25 de diciembre a las 12:00 PM</strong>. En la bitácora solo se ve que encontraste uno.</li>
+          <li><strong>Revelación:</strong> al cerrar el juego se destapan las fotos una por una, se confirma el dueño real de cada muñeco y la app calcula los puntos sola.</li>
+        </ul>
+      </div>
+      <div class="rules-box">
+        <strong>Puntajes:</strong>
+        <ul>
+          <li><strong>+100 pts</strong> por cada hallazgo confirmado.</li>
+          <li><strong>+50 pts extra</strong> si adivinaste de quién era.</li>
+          <li><strong>+40 pts (despiste)</strong> para el dueño si lo encontraron pero no adivinaron que era suyo.</li>
+          <li><strong>+150 pts (invicto)</strong> si tu Papá Noel no fue encontrado antes del cierre.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" data-close="modalRules">¡Entendido!</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL REGISTRAR PARTICIPANTE -->
   <div id="modalRegister" class="modal-backdrop">
     <div class="modal">
@@ -544,6 +607,44 @@
     </div>
   </div>
 
+  <!-- MODAL ADMIN -->
+  <div id="modalAdmin" class="modal-backdrop">
+    <div class="modal">
+      <h3>
+        <span>⚙️ Panel de Admin</span>
+        <button class="btn-ghost" data-close="modalAdmin">Cerrar</button>
+      </h3>
+
+      <div id="adminLock">
+        <label for="adminPinInput">Ingresá el PIN de administrador</label>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN" maxlength="10" />
+        <div class="modal-actions">
+          <button id="btnUnlockAdmin" class="btn-secondary">Desbloquear</button>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="admin-section">
+          <h4>Control de Bóveda y Sala</h4>
+          <div style="display:grid;gap:8px;">
+            <button id="btnAdminToggleClose" class="btn-secondary">Abrir / Cerrar Bóveda</button>
+            <button id="btnAdminResetRoom" class="btn-danger" style="padding:11px;">🗑️ Reiniciar sala completa (borrar todo)</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h4>Jugadores registrados</h4>
+          <div id="adminPlayersList"></div>
+        </div>
+
+        <div class="admin-section">
+          <h4>Hallazgos registrados</h4>
+          <div id="adminFindingsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <!-- Firebase Compat SDK -->
@@ -551,7 +652,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
-    // Tu configuración real de Firebase Realtime Database (busqueda-papanoel)
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDVxu8TcVqkImRzSde2k6CZhj5pZsQy6u8",
       authDomain: "busqueda-papanoel.firebaseapp.com",
@@ -562,6 +662,7 @@
       appId: "1:986125725830:web:6b596da612b50fb0e2a107"
     };
 
+    const ADMIN_PIN = "2026";
     const DEADLINE_MS = new Date("2026-12-25T12:00:00-03:00").getTime();
     const EMOJIS = ["🎅", "🤶", "🎄", "⛄", "🦌", "🎁", "⭐", "🔔", "🍪", "🧣", "🕯️", "🧦"];
 
@@ -570,6 +671,9 @@
     let compressedPhotoData = "";
     let db = null;
     let usingFirebase = false;
+    let adminUnlocked = false;
+    let titleTapCount = 0;
+    let titleTapTimer = null;
 
     let state = {
       players: {},
@@ -690,11 +794,29 @@
       renderAll();
     }
 
+    function deletePlayer(id) {
+      delete state.players[id];
+      saveLocal();
+      if (usingFirebase && db) {
+        db.ref("salas/" + roomId + "/players/" + id).remove().catch(() => showToast("Error al borrar en Firebase", true));
+      }
+      renderAll();
+    }
+
     function persistFinding(id, data) {
       state.findings[id] = data;
       saveLocal();
       if (usingFirebase && db) {
         db.ref("salas/" + roomId + "/findings/" + id).set(data).catch(() => showToast("Guardado solo en este celu", true));
+      }
+      renderAll();
+    }
+
+    function deleteFinding(id) {
+      delete state.findings[id];
+      saveLocal();
+      if (usingFirebase && db) {
+        db.ref("salas/" + roomId + "/findings/" + id).remove().catch(() => showToast("Error al borrar en Firebase", true));
       }
       renderAll();
     }
@@ -718,7 +840,15 @@
       renderAll();
     }
 
-    // Cálculo de puntajes
+    function resetWholeRoom() {
+      state = { players: {}, findings: {}, forceClosed: false };
+      saveLocal();
+      if (usingFirebase && db) {
+        db.ref("salas/" + roomId).remove().catch(() => showToast("Error al reiniciar en Firebase", true));
+      }
+      renderAll();
+    }
+
     function computeScores() {
       const playersArr = Object.entries(state.players).map(([id, p]) => ({
         id,
@@ -766,7 +896,6 @@
 
     function renderAll() {
       const closed = isClosed();
-      $("btnToggleClose").textContent = closed ? "Reabrir Juego" : "Simular Cierre";
       $("countdownLabel").textContent = closed
         ? "🎉 Búsqueda cerrada · ¡A revelar la Bóveda!"
         : "Cierra el 25 de diciembre · 12:00 PM";
@@ -774,6 +903,7 @@
       renderRanking();
       renderLog();
       renderVault();
+      if (adminUnlocked) renderAdminLists();
     }
 
     function renderRanking() {
@@ -848,7 +978,7 @@
             <div style="font-size:2.2rem;margin-bottom:8px;">🔒</div>
             <strong>Bóveda Sellada</strong><br/>
             Hay <strong>${entries.length}</strong> hallazgo${entries.length === 1 ? "" : "s"} guardado${entries.length === 1 ? "" : "s"} en secreto.<br/>
-            Las fotos y adivinanzas se destapan automáticamente el <strong>25/12 a las 12:00 PM</strong> (o con <em>Simular Cierre</em>).
+            Las fotos y adivinanzas se destapan automáticamente el <strong>25/12 a las 12:00 PM</strong>.
           </div>
         `;
         return;
@@ -915,7 +1045,68 @@
       });
     }
 
-    // Reloj
+    function renderAdminLists() {
+      $("btnAdminToggleClose").textContent = isClosed()
+        ? "🔓 Reabrir juego (sellar Bóveda)"
+        : "🎉 Cerrar juego ahora (destapar Bóveda)";
+
+      const pList = Object.entries(state.players);
+      const pCont = $("adminPlayersList");
+      if (!pList.length) {
+        pCont.innerHTML = '<div class="player-meta">Sin jugadores registrados.</div>';
+      } else {
+        pCont.innerHTML = pList.map(([id, p]) => `
+          <div class="list-item" style="padding:8px 10px;">
+            <span style="font-size:0.88rem;">${p.emoji || "🎅"} <strong>${escapeHtml(p.name)}</strong></span>
+            <button class="btn-danger" data-del-player="${id}">Borrar</button>
+          </div>
+        `).join("");
+        pCont.querySelectorAll("[data-del-player]").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (confirm("¿Borrar a este jugador?")) {
+              deletePlayer(b.dataset.delPlayer);
+              showToast("Jugador borrado");
+            }
+          });
+        });
+      }
+
+      const fList = Object.entries(state.findings).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      const fCont = $("adminFindingsList");
+      if (!fList.length) {
+        fCont.innerHTML = '<div class="player-meta">Sin hallazgos registrados.</div>';
+      } else {
+        fCont.innerHTML = fList.map(([id, f], idx) => {
+          const finder = state.players[f.finderId];
+          const guess = state.players[f.guessOwnerId];
+          return `
+            <div class="list-item" style="padding:8px 10px;">
+              <div style="font-size:0.82rem;">
+                <strong>#${fList.length - idx}</strong> · ${finder ? escapeHtml(finder.name) : "?"} → ${guess ? escapeHtml(guess.name) : "?"}
+              </div>
+              <button class="btn-danger" data-del-finding="${id}">Borrar</button>
+            </div>
+          `;
+        }).join("");
+        fCont.querySelectorAll("[data-del-finding]").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (confirm("¿Borrar este hallazgo?")) {
+              deleteFinding(b.dataset.delFinding);
+              showToast("Hallazgo borrado");
+            }
+          });
+        });
+      }
+    }
+
+    function openAdminModal() {
+      $("adminPinInput").value = "";
+      $("adminLock").classList.toggle("hidden", adminUnlocked);
+      $("adminPanel").classList.toggle("hidden", !adminUnlocked);
+      if (adminUnlocked) renderAdminLists();
+      $("modalAdmin").classList.add("open");
+    }
+
     function updateCountdown() {
       const el = $("countdownTime");
       if (isClosed()) {
@@ -933,7 +1124,6 @@
       if (diff === 0) renderAll();
     }
 
-    // Compresión de imagen
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -957,9 +1147,7 @@
       });
     }
 
-    // Eventos UI
     function setupUI() {
-      // Emojis
       const grid = $("emojiGrid");
       grid.innerHTML = EMOJIS.map((em, i) => `<button type="button" class="emoji-opt ${i === 0 ? "selected" : ""}" data-emoji="${em}">${em}</button>`).join("");
       grid.querySelectorAll(".emoji-opt").forEach((b) => {
@@ -970,7 +1158,6 @@
         });
       });
 
-      // Tabs
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -981,18 +1168,19 @@
         });
       });
 
-      // Cerrar modales
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
       });
 
-      // Abrir registro
+      $("btnOpenRules").addEventListener("click", () => {
+        $("modalRules").classList.add("open");
+      });
+
       $("btnOpenRegister").addEventListener("click", () => {
         $("regName").value = "";
         $("modalRegister").classList.add("open");
       });
 
-      // Guardar participante
       $("btnSaveRegister").addEventListener("click", () => {
         const name = $("regName").value.trim();
         if (!name) return showToast("Escribí tu nombre primero", true);
@@ -1002,7 +1190,6 @@
         showToast(`¡${name} ya está en juego!`);
       });
 
-      // Abrir hallazgo
       $("btnOpenFound").addEventListener("click", () => {
         if (isClosed()) return showToast("La búsqueda ya está cerrada", true);
         const list = Object.entries(state.players).map(([id, p]) => ({ id, ...p }));
@@ -1017,7 +1204,6 @@
         $("modalFound").classList.add("open");
       });
 
-      // Preview y compresión
       $("foundPhoto").addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1028,7 +1214,6 @@
         }
       });
 
-      // Guardar hallazgo
       $("btnSaveFound").addEventListener("click", () => {
         const finderId = $("foundBy").value;
         const guessOwnerId = $("foundGuess").value;
@@ -1046,19 +1231,6 @@
         showToast("🔒 Hallazgo sellado en la Bóveda Secreta");
       });
 
-      // Simular cierre
-      $("btnToggleClose").addEventListener("click", () => {
-        const next = !state.forceClosed;
-        persistForceClosed(next);
-        if (next) {
-          document.querySelector('[data-tab="vault"]').click();
-          showToast("🎉 Bóveda destapada para confirmar dueños");
-        } else {
-          showToast("Búsqueda reabierta");
-        }
-      });
-
-      // Cambiar sala
       $("btnRoom").addEventListener("click", () => {
         const next = prompt("Código de sala familiar:", roomId);
         if (!next) return;
@@ -1075,6 +1247,48 @@
           renderAll();
         }
         showToast("Sala cambiada a " + roomId);
+      });
+
+      $("btnOpenAdmin").addEventListener("click", openAdminModal);
+      $("appTitle").addEventListener("click", () => {
+        titleTapCount++;
+        clearTimeout(titleTapTimer);
+        if (titleTapCount >= 3) {
+          titleTapCount = 0;
+          openAdminModal();
+        } else {
+          titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 800);
+        }
+      });
+
+      $("btnUnlockAdmin").addEventListener("click", () => {
+        if ($("adminPinInput").value.trim() === ADMIN_PIN) {
+          adminUnlocked = true;
+          $("adminLock").classList.add("hidden");
+          $("adminPanel").classList.remove("hidden");
+          renderAdminLists();
+          showToast("Admin desbloqueado");
+        } else {
+          showToast("PIN incorrecto", true);
+        }
+      });
+
+      $("btnAdminToggleClose").addEventListener("click", () => {
+        const next = !state.forceClosed;
+        persistForceClosed(next);
+        if (next) {
+          document.querySelector('[data-tab="vault"]').click();
+          showToast("🎉 Bóveda destapada");
+        } else {
+          showToast("🔒 Bóveda sellada de nuevo");
+        }
+      });
+
+      $("btnAdminResetRoom").addEventListener("click", () => {
+        if (confirm("¿Seguro que querés borrar TODOS los jugadores y hallazgos de " + roomId + "?")) {
+          resetWholeRoom();
+          showToast("Sala reiniciada en cero");
+        }
       });
     }
 
