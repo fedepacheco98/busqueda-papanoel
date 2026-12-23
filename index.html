@@ -1076,13 +1076,17 @@
       if (!fList.length) {
         fCont.innerHTML = '<div class="player-meta">Sin hallazgos registrados.</div>';
       } else {
+        const closed = isClosed();
         fCont.innerHTML = fList.map(([id, f], idx) => {
           const finder = state.players[f.finderId];
           const guess = state.players[f.guessOwnerId];
+          const detail = closed
+            ? `${finder ? escapeHtml(finder.name) : "?"} → ${guess ? escapeHtml(guess.name) : "?"}`
+            : `${finder ? escapeHtml(finder.name) : "?"} (🔒 apuesta oculta)`;
           return `
             <div class="list-item" style="padding:8px 10px;">
               <div style="font-size:0.82rem;">
-                <strong>#${fList.length - idx}</strong> · ${finder ? escapeHtml(finder.name) : "?"} → ${guess ? escapeHtml(guess.name) : "?"}
+                <strong>#${fList.length - idx}</strong> · ${detail}
               </div>
               <button class="btn-danger" data-del-finding="${id}">Borrar</button>
             </div>
