@@ -15,6 +15,8 @@
       --green: #1f7a53;
       --green-light: #2fb37a;
       --gold: #f0b429;
+      --silver: #cbd5e1;
+      --bronze: #cd7f32;
       --text: #f3f7fa;
       --muted: #9ab0c0;
     }
@@ -147,6 +149,12 @@
       color: #fff;
     }
     .btn-secondary:hover { background: #196444; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c443 0%, #d99b1e 100%);
+      color: #161b20;
+    }
+    .btn-gold:hover { opacity: 0.95; }
 
     .btn-danger {
       background: #8f1d1f;
@@ -457,6 +465,155 @@
       display: none;
     }
 
+    /* Podio Animado (Pantalla completa ideal para la tele) */
+    .podium-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #27151b 0%, #090f14 75%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      z-index: 300;
+      overflow: hidden;
+    }
+
+    .podium-overlay.open { display: flex; }
+
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .podium-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 700px;
+      text-align: center;
+    }
+
+    .podium-title {
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-shadow: 0 4px 20px rgba(240, 180, 41, 0.35);
+    }
+
+    .podium-subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 34px;
+    }
+
+    .podium-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      height: 310px;
+      padding: 0 8px;
+    }
+
+    .podium-slot {
+      flex: 1;
+      max-width: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .podium-player {
+      opacity: 0;
+      transform: translateY(24px) scale(0.9);
+      margin-bottom: 10px;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .podium-slot.show .podium-player {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .podium-crown {
+      font-size: 1.8rem;
+      margin-bottom: -4px;
+      animation: floatCrown 1.8s ease-in-out infinite;
+    }
+
+    @keyframes floatCrown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .podium-emoji {
+      font-size: clamp(2.1rem, 6vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .podium-name {
+      font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+      font-weight: 800;
+      color: #fff;
+      margin-top: 4px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .podium-pts {
+      font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .podium-bar {
+      width: 100%;
+      height: 0;
+      border-radius: 16px 16px 4px 4px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14px;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 900;
+      color: #161b20;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: height 0.85s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .podium-slot.place-1 .podium-bar {
+      background: linear-gradient(180deg, #ffd86b 0%, #d99b1e 100%);
+    }
+    .podium-slot.place-2 .podium-bar {
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+    }
+    .podium-slot.place-3 .podium-bar {
+      background: linear-gradient(180deg, #e6a86a 0%, #a05a2c 100%);
+    }
+
+    .podium-slot.show.place-1 .podium-bar { height: 185px; }
+    .podium-slot.show.place-2 .podium-bar { height: 135px; }
+    .podium-slot.show.place-3 .podium-bar { height: 95px; }
+
+    .podium-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -472,7 +629,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 200;
+      z-index: 400;
       text-align: center;
       max-width: 90vw;
     }
@@ -515,6 +672,9 @@
     <!-- TAB RANKING -->
     <section id="tab-ranking" class="panel">
       <h2>Tabla de Puntos <span id="playerCount" style="font-size:0.82rem;color:var(--muted);">0 jugadores</span></h2>
+      <div style="margin-bottom:12px;">
+        <button id="btnOpenPodium" class="btn-gold hidden" style="width:100%;">🎉 Ver Podio Animado (TV)</button>
+      </div>
       <div id="rankingList"></div>
       <div class="rules-box">
         <strong>Sistema de puntajes:</strong>
@@ -538,6 +698,20 @@
       <h2>Bóveda Secreta / Premiación</h2>
       <div id="vaultList"></div>
     </section>
+  </div>
+
+  <!-- PODIO ANIMADO -->
+  <div id="podiumOverlay" class="podium-overlay">
+    <canvas id="confettiCanvas"></canvas>
+    <div class="podium-content">
+      <div class="podium-title">🏆 Podio Final · Navidad 2026</div>
+      <div class="podium-subtitle">¡Búsqueda de Papá Noel!</div>
+      <div id="podiumStage" class="podium-stage"></div>
+      <div class="podium-actions">
+        <button id="btnReplayPodium" class="btn-gold">🔄 Repetir animación</button>
+        <button id="btnClosePodium" class="btn-ghost" style="padding:13px 18px;font-size:0.95rem;">Cerrar</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL REGLAS -->
@@ -578,7 +752,7 @@
       <h3>🎄 Registrar mi Papá Noel</h3>
       <p style="font-size:0.82rem;color:var(--muted);">No subas fotos ni pistas de dónde lo escondiste. Solo anotate cuando ya esté listo.</p>
       <label for="regName">Tu nombre</label>
-      <input id="regName" type="text" placeholder="Ej: Fede, Katia, Gustavo..." maxlength="24" />
+      <input id="regName" type="text" placeholder="Ej: Fede, Katia, Beto..." maxlength="24" />
       <label>Elegí tu avatar</label>
       <div id="emojiGrid" class="emoji-grid"></div>
       <div class="modal-actions">
@@ -674,6 +848,8 @@
     let adminUnlocked = false;
     let titleTapCount = 0;
     let titleTapTimer = null;
+    let podiumTimers = [];
+    let confettiAnimId = null;
 
     let state = {
       players: {},
@@ -908,14 +1084,16 @@
 
     function renderRanking() {
       const scores = computeScores();
+      const closed = isClosed();
       $("playerCount").textContent = scores.length + (scores.length === 1 ? " jugador" : " jugadores");
+      $("btnOpenPodium").classList.toggle("hidden", !(closed && scores.length > 0));
+
       const container = $("rankingList");
       if (!scores.length) {
         container.innerHTML = '<div class="empty-state">Todavía no se registró nadie. Tocá <strong>Registrar mi Papá Noel escondido</strong> para empezar.</div>';
         return;
       }
 
-      const closed = isClosed();
       container.innerHTML = scores.map((p, idx) => {
         const medal = idx === 0 && p.points > 0 ? "🥇" : idx === 1 && p.points > 0 ? "🥈" : idx === 2 && p.points > 0 ? "🥉" : `#${idx + 1}`;
         const details = [];
@@ -1103,6 +1281,127 @@
       }
     }
 
+    // Podio animado + confeti
+    function clearPodiumTimers() {
+      podiumTimers.forEach((t) => clearTimeout(t));
+      podiumTimers = [];
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const c = $("confettiCanvas");
+      if (c) {
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+      }
+    }
+
+    function startConfetti() {
+      stopConfetti();
+      const canvas = $("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#d9383a", "#2fb37a", "#f0b429", "#ffffff", "#ffd86b"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.6,
+        w: 7 + Math.random() * 6,
+        h: 5 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: 2.5 + Math.random() * 3.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function playPodiumAnimation() {
+      clearPodiumTimers();
+      stopConfetti();
+
+      const scores = computeScores();
+      const stage = $("podiumStage");
+      const order = [
+        { rank: 2, data: scores[1] },
+        { rank: 1, data: scores[0] },
+        { rank: 3, data: scores[2] }
+      ];
+
+      stage.innerHTML = order.map(({ rank, data }) => {
+        if (!data) {
+          return `<div class="podium-slot place-${rank}" style="visibility:hidden;"><div class="podium-bar"></div></div>`;
+        }
+        return `
+          <div class="podium-slot place-${rank}" id="podium-place-${rank}">
+            <div class="podium-player">
+              ${rank === 1 ? '<div class="podium-crown">👑</div>' : ""}
+              <div class="podium-emoji">${data.emoji}</div>
+              <div class="podium-name">${escapeHtml(data.name)}</div>
+              <div class="podium-pts">${data.points} pts</div>
+            </div>
+            <div class="podium-bar">${rank}°</div>
+          </div>
+        `;
+      }).join("");
+
+      if (scores[2]) {
+        podiumTimers.push(setTimeout(() => {
+          const el = $("podium-place-3");
+          if (el) el.classList.add("show");
+        }, 250));
+      }
+      if (scores[1]) {
+        podiumTimers.push(setTimeout(() => {
+          const el = $("podium-place-2");
+          if (el) el.classList.add("show");
+        }, 950));
+      }
+      if (scores[0]) {
+        podiumTimers.push(setTimeout(() => {
+          const el = $("podium-place-1");
+          if (el) el.classList.add("show");
+          startConfetti();
+        }, 1700));
+      }
+    }
+
+    function openPodium() {
+      $("podiumOverlay").classList.add("open");
+      playPodiumAnimation();
+    }
+
+    function closePodium() {
+      clearPodiumTimers();
+      stopConfetti();
+      $("podiumOverlay").classList.remove("open");
+    }
+
     function openAdminModal() {
       $("adminPinInput").value = "";
       $("adminLock").classList.toggle("hidden", adminUnlocked);
@@ -1176,9 +1475,10 @@
         btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
       });
 
-      $("btnOpenRules").addEventListener("click", () => {
-        $("modalRules").classList.add("open");
-      });
+      $("btnOpenRules").addEventListener("click", () => $("modalRules").classList.add("open"));
+      $("btnOpenPodium").addEventListener("click", openPodium);
+      $("btnReplayPodium").addEventListener("click", playPodiumAnimation);
+      $("btnClosePodium").addEventListener("click", closePodium);
 
       $("btnOpenRegister").addEventListener("click", () => {
         $("regName").value = "";
